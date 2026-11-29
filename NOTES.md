@@ -1,13 +1,16 @@
 # NOVA NUTRITION — Project Notes
 
-## ⚠️ To do when work resumes (client sends product images)
-- [x] Footer credit: "Made by ArtLife Web Studio" with a link to artlife-studio.uz
-- [ ] When product numbers, flavours or sizes change, update them in **four places**: `js/products.js`, the FAQ section in `index.html`, the JSON-LD in the `<head>` of `index.html`, and `llms.txt`. Bump `lastmod` in `sitemap.xml` and "Last updated" in `llms.txt`.
-- [ ] After launch: add the site to Google Search Console and Bing Webmaster Tools, submit `sitemap.xml`. Add real Instagram/Telegram links to the footer and as `sameAs` in the Organization JSON-LD.
-- [ ] Once prices exist, add `Product` JSON-LD with `offers` (Google flags Product markup without offers, reviews or ratings as invalid).
-- [ ] Put the real product images on the tubs and in the lineup
-- [ ] Client confirms the placeholder content (see below)
-- [ ] Build a clean Netlify deploy folder (leave out NOTES.md, inspiration.md, assets/images/source)
+## How to deploy
+Run `./build-netlify.sh`, then upload `netlify-site/` (or `netlify-site.zip`) to Netlify.
+**Never upload the whole project folder**: it would publish NOTES.md, inspiration.md and the 2K originals.
+
+## Status (2026-11-29)
+- [x] Footer credit "Made by ArtLife Web Studio" → https://artlife-studio.uz/ (added on the live site, now synced here)
+- [x] Local folder synced with the live site (FAQ, SEO, JSON-LD, favicons, og-image, robots/sitemap/llms.txt)
+- [x] **Creatine: REAL product.** 300 g pouch, 60 × 5 g servings, lime packaging (`#d5ea0f`). Shown as a 3D pouch with the real front and back photos (`assets/images/creatine-pouch-*.webp`, originals in `source/`). Copy, FAQ, JSON-LD and llms.txt updated from the packaging.
+- [ ] Whey Protein and Mass Gainer: still placeholder tubs and numbers until the client sends their packaging
+- [ ] Remove the internal files from the live site by deploying `netlify-site/` (the current live deploy still serves NOTES.md and inspiration.md)
+- [ ] Social links in the footer
 
 ## Decisions so far (2026-11-23)
 - **Audience:** bodybuilders and serious gym-goers.

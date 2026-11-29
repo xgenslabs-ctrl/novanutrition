@@ -181,7 +181,7 @@ tabsEl.addEventListener('keydown', (e) => {
 function selectProduct(key) {
   if (key === state.product) return;
   state.product = key;
-  state.size = 1;
+  state.size = Math.min(1, PRODUCTS[key].sizes.length - 1); // middle size, or the only one
   const range = $('.range');
   range.classList.add('is-swapping');
   if (tub && window.gsap && !reducedMotion) {
@@ -236,6 +236,10 @@ function renderProduct(updateText) {
     <button class="size" type="button" role="radio" aria-checked="${i === state.size}" tabindex="${i === state.size ? 0 : -1}" data-i="${i}">
       <b>${s.label}</b><span>${s.servings} servings</span>
     </button>`).join('');
+  const pack = p.pack === 'pouch' ? 'pouch' : 'tub';
+  $('[data-sizes-sub]').textContent = p.sizes.length > 1
+    ? `Same formula in every ${pack}. Bigger ${pack}s, more servings.`
+    : `One size: a ${p.sizes[0].label} ${pack} with ${p.sizes[0].servings} servings.`;
 
   // the two products not chosen go in the side slots of the lineup
   const others = ORDER.filter((k) => k !== p.key).map((k) => PRODUCTS[k]);

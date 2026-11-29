@@ -40,6 +40,8 @@ export function createTub({ canvas, images, reducedMotion }) {
   const rim2 = new THREE.DirectionalLight(0x3d8bff, 3);
   rim2.position.set(5, -1, -4);
   scene.add(key, rim, rim2);
+  [key, rim, rim2].forEach((l) => l.layers.enableAll()); // light both render passes (see frame())
+  renderer.autoClear = false;
 
   // ---------- shared materials ----------
   const black = new THREE.MeshPhysicalMaterial({ color: 0x08090b, roughness: 0.3, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.15 });
@@ -89,11 +91,76 @@ export function createTub({ canvas, images, reducedMotion }) {
     };
   }
 
+  // ---------- pouch factory (real packaging photos, front + back) ----------
+  // A "pillow": two subdivided planes bulging outwards, joined at the edges.
+  const texLoader = new THREE.TextureLoader();
+  const pouchTex = {};
+  function loadPouchTex(url) {
+    if (!pouchTex[url]) {
+      const t = texLoader.load(url);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = maxAniso;
+      pouchTex[url] = t;
+    }
+    return pouchTex[url];
+  }
+  function pillow(w, h, depth) {
+    const g = new THREE.PlaneGeometry(w, h, 48, 48);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = (p.getX(i) / (w / 2)), v = (p.getY(i) / (h / 2));
+      const bulge = Math.pow(Math.max(0, 1 - u * u), 0.35) * Math.pow(Math.max(0, 1 - v * v), 0.6);
+      p.setZ(i, bulge * depth);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+  function makePouch() {
+    const group = new THREE.Group();
+    // proportions of the cut-out photos (assets/images/creatine-pouch-*.webp)
+    const H = 2.75;
+    const mat = () => new THREE.MeshPhysicalMaterial({ roughness: 0.38, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.3, alphaTest: 0.5 });
+    const front = new THREE.Mesh(pillow(H * (1021 / 1282), H, 0.22), mat());
+    const back = new THREE.Mesh(pillow(H * (960 / 1320), H, 0.22), mat());
+    back.rotation.y = Math.PI;
+    group.add(front, back);
+    group.position.y = -0.05;
+    return {
+      group,
+      setImages(frontUrl, backUrl) {
+        front.material.map = loadPouchTex(frontUrl); front.material.needsUpdate = true;
+        back.material.map = loadPouchTex(backUrl); back.material.needsUpdate = true;
+      },
+    };
+  }
+
+  // ---------- slots: each holds a tub AND a pouch, and shows whichever the product comes in ----------
+  function makeSlot() {
+    const group = new THREE.Group();
+    const spinner = new THREE.Group();
+    group.add(spinner);
+    const tub = makeTub();
+    const pouch = makePouch();
+    spinner.add(tub.group, pouch.group);
+    return {
+      group, spinner,
+      setLabel(product, size) {
+        const isPouch = product.pack === 'pouch';
+        tub.group.visible = !isPouch;
+        pouch.group.visible = isPouch;
+        if (isPouch) pouch.setImages(product.packImages.front, product.packImages.back);
+        else tub.setLabel(product, size);
+      },
+    };
+  }
+
   // ---------- objects ----------
-  const main = makeTub();
+  const main = makeSlot();
   scene.add(main.group);
-  const sides = [makeTub(), makeTub()];
-  sides.forEach((s) => { s.group.visible = false; scene.add(s.group); });
+  const sides = [makeSlot(), makeSlot()];
+  // side products live on layer 1 and are drawn in a first pass; the chosen product (layer 0)
+  // is drawn after a depth clear, so it always sits in front of them, whatever its shape
+  sides.forEach((s) => { s.group.visible = false; s.group.traverse((o) => o.layers.set(1)); scene.add(s.group); });
 
   // ---------- state ----------
   const s = {
@@ -126,7 +193,7 @@ export function createTub({ canvas, images, reducedMotion }) {
 
   function setLabel(product, size) { main.setLabel(product, size); }
   function setSides(products) {
-    products.forEach((p, i) => { sides[i].setLabel(p, p.sizes[1]); sideScale[i] = p.bodyScale; });
+    products.forEach((p, i) => { sides[i].setLabel(p, p.sizes[Math.min(1, p.sizes.length - 1)]); sideScale[i] = p.bodyScale; });
   }
   function setAccent(hex) {
     const c = new THREE.Color(hex);
@@ -206,7 +273,12 @@ export function createTub({ canvas, images, reducedMotion }) {
     }
 
     canvas.style.opacity = s.intro;
-    renderer.render(scene, camera);
+    renderer.clear();
+    camera.layers.set(1);
+    renderer.render(scene, camera); // side products
+    renderer.clearDepth();
+    camera.layers.set(0);
+    renderer.render(scene, camera); // chosen product, always on top
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
