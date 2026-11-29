@@ -1,3 +1,11 @@
 netlify-site/
 netlify-site.zip
 .DS_Store
+
+# internal working files: kept on this computer, never published (Vercel deploys the whole repo)
+NOTES.md
+inspiration.md
+build-netlify.sh
+assets/images/source/
+assets/logo/original/
+assets/logo/nova-logo-matte*.png
