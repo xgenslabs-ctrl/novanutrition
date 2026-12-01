@@ -1,7 +1,7 @@
 @property --accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3d8bff;
+  initial-value: #d5ea0f;
 }
 
 :root {
@@ -11,7 +11,7 @@
   --smoke: #8b919a;
   --white: #f3f5f7;
   --line: rgba(201, 206, 214, 0.14);
-  --accent: #3d8bff;
+  --accent: #d5ea0f; /* starts on creatine lime; main.js sets it per product */
   --chrome: linear-gradient(180deg, #ffffff 0%, #b9c0c8 40%, #4b515a 50%, #d6dbe1 64%, #868e98 100%);
   --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --body: 'Barlow', system-ui, sans-serif;

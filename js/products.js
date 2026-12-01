@@ -111,4 +111,4 @@ export const PRODUCTS = {
   },
 };
 
-export const ORDER = ['whey', 'gainer', 'creatine'];
+export const ORDER = ['creatine', 'whey', 'gainer'];

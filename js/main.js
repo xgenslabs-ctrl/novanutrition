@@ -5,7 +5,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const state = { product: 'whey', size: 1 };
+const state = { product: 'creatine', size: 0 }; // open on the real product (creatine pouch)
 let tub = null;
 
 /* ---------- loading ---------- */
